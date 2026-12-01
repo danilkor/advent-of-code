@@ -3,6 +3,8 @@
 
 namespace aoc
 {
+// These file read functions are copied from another git repository,
+// author: https://github.com/matiaslindgren/advent-of-code-cpp/blob/main/include/aoc.hpp
     std::string slurp_file(std::string_view path) {
         std::ios::sync_with_stdio(false);
 
