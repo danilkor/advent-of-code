@@ -1,4 +1,5 @@
 from aocd import get_data, submit
+from collections import deque
 from aocd import puzzle
 from itertools import product
 from functools import lru_cache
@@ -43,46 +44,48 @@ def serialize(b):
     elif b[1] == "b":
         return "[bksp]"
 
-def solve_for_it(it):
-    bkp = ""
-    cur_comb = "0"
-    for b in it:
-        if len(cur_comb) == 0:
-            cur_comb = '0'
-        bkp = cur_comb
-        if b[1] == "v":
-            if cur_comb == "0":
-                cur_comb = str(b[0])
-                continue
-            cur_comb += str(b[0])
-        elif b[1] == ">":
-            cur_comb = cur_comb.replace(b[0], b[2])
-        elif b[1] == "*":
-            cur_comb = str(int(cur_comb) * b[0])
-        elif b[1] == "/":
-            cur_comb = str(int(cur_comb) // b[0])
-        elif b[1] == "o":
-            cur_comb = str(oct(int(cur_comb)))[2:]
-        elif b[1] == "b":
-            cur_comb = cur_comb[:-1]
-        if len(cur_comb) > 4:
-            cur_comb = bkp
+def solve_for_it(cur_comb, b):
+    if len(cur_comb) == 0:
+        cur_comb = '0'
+    bkp = cur_comb
+    if b[1] == "v":
+        if cur_comb == "0":
+            cur_comb = str(b[0])
+            return cur_comb
+        cur_comb += str(b[0])
+    elif b[1] == ">":
+        cur_comb = cur_comb.replace(b[0], b[2])
+    elif b[1] == "*":
+        cur_comb = str(int(cur_comb) * b[0])
+    elif b[1] == "/":
+        cur_comb = str(int(cur_comb) // b[0])
+    elif b[1] == "o":
+        cur_comb = str(oct(int(cur_comb)))[2:]
+    elif b[1] == "b":
+        cur_comb = cur_comb[:-1]
+    if len(cur_comb) > 4:
+        cur_comb = bkp
     if len(cur_comb) == 0:
         cur_comb = '0'
     return cur_comb
 
 
 def solve(buttons):
-    all_solves = []
     seen = set()
-    sum = 0
-    for it in product(buttons):
-        solved = int(solve_for_it(it))
-        if solved not in seen:
-            seen.add(solved)
-            sum += solved
+    q = deque()
+    q.append("0")
+    while q:
+        c = q.popleft()
+        for b in buttons:
+            cd = solve_for_it(c, b)
+            if int(cd) in seen:
+                continue
+            else:
+                seen.add(int(cd))
+                q.append(cd)
 
-    return sum
+    return sum(seen)
+
 answ = solve(buttons)
 
 
