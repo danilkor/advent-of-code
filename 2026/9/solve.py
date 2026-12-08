@@ -7,8 +7,8 @@ answ = 0
 data = example_data
 
 def parse_data(d):
-    print(d)
-    return list(d)
+    lines = d.splitlines()
+    return lines
 
 # solve here # `s
 pd = parse_data(data)
