@@ -5,6 +5,7 @@ from collections import deque
 
 from aocd import get_data, submit
 from aocd import puzzle
+from queue import PriorityQueue
 
 example_data = puzzle.examples[0].input_data
 data = puzzle.input_data
@@ -12,7 +13,6 @@ answ = 0
 
 
 #data = example_data
-
 def parse_data(d):
     lines = [list(l) for l in d.splitlines()]
     return lines
@@ -30,6 +30,7 @@ def djkstra(grid, sp):
     visited = set()
     spos = (-1,-1)
     previous = dict()
+    # euclidian
     while q:
         cp = q.pop()
         if cp in visited:
@@ -37,7 +38,7 @@ def djkstra(grid, sp):
         visited.add(cp)
         for dir in dirs:
             np = (cp[0]+dir[0],cp[1]+dir[1])
-            if grid[np[0]][np[1]] == "@":
+            if grid[np[0]][np[1]] == "S":
                 spos = np
             if grid[np[0]][np[1]] == "." or grid[np[0]][np[1]] == "@":
                 if np in distances.keys():
@@ -48,6 +49,7 @@ def djkstra(grid, sp):
                     distances[np] = distances[cp] + 1
                     previous[np] = cp
                 q.append(np)
+
     # reconstruct a
     return distances
 
@@ -73,11 +75,11 @@ def solve_for_part(grid):
 
     # do stuff now
     visited = set()
-    q = deque()
-    q.append(([p for p in starting_pos], 0, 0))
+    q = PriorityQueue()
+    q.put((0,[p for p in starting_pos], 0))
     while q:
-        e = tuple(q.popleft())
-        positions, cost, curh = e
+        e = tuple(q.get())
+        curh, positions, cost = e
         if frozenset(positions) in visited:
             continue
         visited.add(frozenset(positions))
@@ -98,7 +100,7 @@ def solve_for_part(grid):
                     new_pos.append(nc)
                 else:
                     new_pos.append(p)
-            bisect.insort(q, (new_pos, cost + 1, sum([grids_info[a] for a in new_pos])), key=lambda x: x[2] + x[1])
+            q.put((max([grids_info[a] for a in new_pos])+cost+1,new_pos, cost + 1))
 
 
     raise "Welp"
